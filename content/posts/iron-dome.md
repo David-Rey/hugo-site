@@ -45,14 +45,14 @@ This got me thinking: what if I made my own Iron Dome system to defend the house
 
 Before we can track a golf ball we first must be able to simulate it as a dynamical system. Almost all dynamical systems can be written in the form of $\dot{\mathbf{x}}=f(\mathbf{x})$ and a golf ball is no exception. The state vector $\mathbf{x}$ holds position, velocity and angular rate totaling 9 states and 6 degrees of freedom.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\mathbf{x} = 
+$$
+\mathbf{x} = 
 \begin{bmatrix}
     \vec{x} \\
     \vec{v} \\
     \vec{\omega} \\
-\end{bmatrix}" />
-</p>
+\end{bmatrix}
+$$
 
 
 where:
@@ -69,34 +69,28 @@ where:
   <tbody>
     <tr>
       <td style="border: 1px solid black;"><b>Position Dynamics</b></td>
-      <td style="border: 1px solid black;"><p align="center">
-      <img src="https://latex.codecogs.com/svg.image?\dot{\vec{x}}=\vec{v}" />
-        </p>
-    </td>
+      <td style="border: 1px solid black;">$\dot{\vec{x}}=\vec{v}$</td>
     </tr>
     <tr>
       <td style="border: 1px solid black;"><b>Velocity Dynamics</b></td>
-      <td style="border: 1px solid black;"><img src="https://latex.codecogs.com/svg.image?\dot{\vec{v}}=\frac{1}{2m}\rho AC_D |\vec{v}-\vec{w}|(\vec{v}-\vec{w}) + \frac{1}{2m} \rho A C_L  |\vec{v}-\vec{w}| \left(\frac{\vec{\omega} \times (\vec{v}-\vec{w})}{|\vec{\omega}|} \right) + \vec{g} " />
-      </p>
-    </td>
+      <td style="border: 1px solid black;">$\dot{\vec{v}}=\frac{1}{2m}\rho AC_D |\vec{v}-\vec{w}|(\vec{v}-\vec{w}) + \frac{1}{2m} \rho A C_L |\vec{v}-\vec{w}| \left(\frac{\vec{\omega} \times (\vec{v}-\vec{w})}{|\vec{\omega}|} \right) + \vec{g}$</td>
     </tr>
     <tr>
       <td style="border: 1px solid black;"><b>Rotational Dynamics</b></td>
-      <td style="border: 1px solid black;"><img src="https://latex.codecogs.com/svg.image?\dot{\vec{\omega}}=\tau \vec{\omega}" />
-        </p></td>
+      <td style="border: 1px solid black;">$\dot{\vec{\omega}}=\tau \vec{\omega}$</td>
     </tr>
   </tbody>
 </table>
 
 The complexity of the trajectory arises from the velocity dynamics, which can be broken down into three major components: 
 
-* The first is drag acceleration which comes from the standard drag formula of ![](https://latex.codecogs.com/svg.image?\frac{1}{2m}%20\rho%20AC_D|\vec{v}-\vec{w}|(\vec{v}-\vec{w})) with the velocity being subtracted by the current wind. 
+* The first is drag acceleration which comes from the standard drag formula of $\frac{1}{2m} \rho AC_D|\vec{v}-\vec{w}|(\vec{v}-\vec{w})$ with the velocity being subtracted by the current wind. 
 
-* The second section is calculating lift caused by the magnus effect. If you ever wonder why golf balls curve or climb in the air, this is why. The rotational spin on the ball produces a lift effect which causes the golf ball to accelerate. The magnus acceleration is modeled as: ![](https://latex.codecogs.com/svg.image?\frac{1}{2m}\rho%20A%20C_L%20|\vec{v}-\vec{w}|\left(\frac{\vec{\omega}%20\times%20(\vec{v}-\vec{w})}{|\vec{\omega}|}%20\right)). Looking at the formula the faster the ball spins the more lift the ball generates. 
+* The second section is calculating lift caused by the magnus effect. If you ever wonder why golf balls curve or climb in the air, this is why. The rotational spin on the ball produces a lift effect which causes the golf ball to accelerate. The magnus acceleration is modeled as: $\frac{1}{2m}\rho A C_L |\vec{v}-\vec{w}|\left(\frac{\vec{\omega} \times (\vec{v}-\vec{w})}{|\vec{\omega}|} \right)$. Looking at the formula the faster the ball spins the more lift the ball generates. 
 
 * Finally the last part of the velocity dynamics is gravity which is a constant vector downward of -9.81 m/s.
 
-For the Rotational dynamics the angular acceleration of the ball is modeled as a exponential decay with ![](https://latex.codecogs.com/svg.image?\tau) being a negative number ![](https://latex.codecogs.com/svg.image?\dot{\vec{\omega}}=\tau%20\vec{\omega}).
+For the Rotational dynamics the angular acceleration of the ball is modeled as a exponential decay with $\tau$ being a negative number $\dot{\vec{\omega}}=\tau \vec{\omega}$.
 
 These dynamics can be written in the form $\dot{\mathbf{x}}=f(\mathbf{x})$ which when combined with a ode solver can calculate the trajectory of the entire golf ball given some initial condition.
 
@@ -104,21 +98,21 @@ These dynamics can be written in the form $\dot{\mathbf{x}}=f(\mathbf{x})$ which
 ## Camera Projection
 
 
-In order to track the golf balls we need a sensor that can detect where the ball is. There are many sensors I could have picked but the one I used were simple optical cameras. The mathematical process to convert the position of the golf ball in global inertial frame to camera coordinates are as shown below where ![](https://latex.codecogs.com/svg.image?R) is a rotation matrix from local camera frame to the global frame and ![](https://latex.codecogs.com/svg.image?b) is the vector from the origin to the camera.
+In order to track the golf balls we need a sensor that can detect where the ball is. There are many sensors I could have picked but the one I used were simple optical cameras. The mathematical process to convert the position of the golf ball in global inertial frame to camera coordinates are as shown below where $R$ is a rotation matrix from local camera frame to the global frame and $b$ is the vector from the origin to the camera.
 
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?P_{local} = R^T \cdot (P_{global}-b)" />
-</p>
+$$
+P_{local} = R^T \cdot (P_{global}-b)
+$$
 
 Once the position of the golf ball is in the local camera frame it can then be converted to a $u$ and $v$ frame defined below.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 u &= \frac{x}{y} \\
 v &= \frac{z}{y}
-\end{aligned}" />
-</p>
+\end{aligned}
+$$
 
 Below is are some results on what the 3d trajectory of the golf ball looks like along side what the camera views.
 
@@ -143,102 +137,103 @@ Every Kalman Filter works by maintaining a state estimate and using new measurem
 
 ### UKF Initialization
 
-The first step in the UKF is setting some tuning parameters. These parameters tell the UKF how to distribute the sigma points. Below is the formula for ![](https://latex.codecogs.com/svg.image?\lambda) which is the parameter for sigma point spacing.
+The first step in the UKF is setting some tuning parameters. These parameters tell the UKF how to distribute the sigma points. Below is the formula for $\lambda$ which is the parameter for sigma point spacing.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\lambda = \alpha^2 (N+\kappa)-N" />
-</p>
+$$
+\lambda = \alpha^2 (N+\kappa)-N
+$$
 
 where
-* ![](https://latex.codecogs.com/svg.image?\alpha) is a tuning parameter from 0 to 1 which controls the spread of sigma points
-* ![](https://latex.codecogs.com/svg.image?N) is the number of states. In our example ![](https://latex.codecogs.com/svg.image?N=9)
-* ![](https://latex.codecogs.com/svg.image?\kappa) is a secondary scaling parameter that is usually set to 0
+* $\alpha$ is a tuning parameter from 0 to 1 which controls the spread of sigma points
+* $N$ is the number of states. In our example $N=9$
+* $\kappa$ is a secondary scaling parameter that is usually set to 0
 
 From this the weighs for the sigma points can be computed using the formula below.
 
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 w_0^{(m)} &= \lambda / (N + \kappa) \\
 w_0^{(c)} &= \lambda / (N + \lambda) + (1 - \alpha^2) + \beta \\
 w_i &= 1 / 2(N + \lambda), \quad i > 0
-\end{aligned}" />
-</p>
+\end{aligned}
+$$
 
 where
-* ![](https://latex.codecogs.com/svg.image?w_0^{(m)}) is the weight of the first sigma point when computed around the mean
-* ![](https://latex.codecogs.com/svg.image?w_0^{(c)}) is the weight of the first sigma point when computed around the covariance
-* ![](https://latex.codecogs.com/svg.image?w_i) is the weight of the other sigma points when computed around the mean or covariance
+* $w_0^{(m)}$ is the weight of the first sigma point when computed around the mean
+* $w_0^{(c)}$ is the weight of the first sigma point when computed around the covariance
+* $w_i$ is the weight of the other sigma points when computed around the mean or covariance
 
-Finally before the main algorithm can run the user must specify an initial state ![](https://latex.codecogs.com/svg.image?\hat{\mathbf{x}}_{0,0}) and uncertainty ![](https://latex.codecogs.com/svg.image?\mathbf{P}_{0,0}). If the initial states is not known then it can be set to a guess state and the initial uncertainty can be set to be a large number.
+Finally before the main algorithm can run the user must specify an initial state $\hat{\mathbf{x}}_{0,0}$ and uncertainty $\mathbf{P}_{0,0}$. If the initial states is not known then it can be set to a guess state and the initial uncertainty can be set to be a large number.
 
 ### UKF Predict
 
 The first part of the predict step is to calculate the sigma points that will get passed into the dynamics.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 \mathcal{X}_{n,n}^{(0)} &= \hat{\mathbf{x}}_{n,n} \\
 \mathcal{X}_{n,n}^{(i)} &= \hat{\mathbf{x}}_{n,n} + \left( \sqrt{(N + \lambda) \mathbf{P}_{n,n}} \right)_i, & i &= 1, \dots, N \\
 \mathcal{X}_{n,n}^{(i+N)} &= \hat{\mathbf{x}}_{n,n} - \left( \sqrt{(N + \lambda) \mathbf{P}_{n,n}} \right)_{i}, & i &= N+1, \dots, 2N
-\end{aligned}" />
-</p>
+\end{aligned}
+$$
 
 Once the sigma points are found the can be passed into the dynamics and propagated using a ODE solver.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\mathcal{X}_{n+1,n} = f(\mathcal{X}_{n,n})" />
-</p>
+$$
+\mathcal{X}_{n+1,n} = f(\mathcal{X}_{n,n})
+$$
 
 Next a new estimate can found by taking a weighted average of the sigma points and a new covariance can be found using the formula below.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 \widehat{\mathbf{x}}_{n+1,n} &= \sum_{i=0}^{2N} w_i \mathcal{X}_{n+1,n}^{(i)} \\
 \mathbf{P}_{n+1,n} &= \sum_{i=0}^{2N} w_i \left( \mathcal{X}_{n+1,n}^{(i)} - \widehat{\mathbf{x}}_{n+1,n} \right) \left( \mathcal{X}_{n+1,n}^{(i)} - \widehat{\mathbf{x}}_{n+1,n} \right)^T + \mathbf{Q}
-\end{aligned}" />
-</p>
+\end{aligned}
+$$
 
-The added ![](https://latex.codecogs.com/svg.image?\mathbf{Q}) matrix is the process noise which is added to account for any unmodeled disturbances such as wind.
+The added $\mathbf{Q}$ matrix is the process noise which is added to account for any unmodeled disturbances such as wind.
 
 
 ### UKF Update
 
-The next step of the UKF algorithm is called the update step. In this step we correct our estimate and uncertainty with a new measurement. The first part og the update step is to transform our sigma points from state space to measurement using a observation function ![](https://latex.codecogs.com/svg.image?\mathbf{h}).
+The next step of the UKF algorithm is called the update step. In this step we correct our estimate and uncertainty with a new measurement. The first part og the update step is to transform our sigma points from state space to measurement using a observation function $\mathbf{h}$.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\mathcal{Z}_{n} = \mathbf{h}\left(\mathcal{X}_{n, n-1}\right)" />
-</p>
+$$
+\mathcal{Z}_{n} = \mathbf{h}\left(\mathcal{X}_{n, n-1}\right)
+$$
 
 This observation function is the same function we defined above in the Camera Projection section. All this function does is project points from the state space ($\mathbf{x}$) into the observation space ($\mathbf{z}$), where the observation space is defined by $u$ and $v$ coordinates.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\overline{\mathbf{z}}_{n} = \sum_{i=0}^{2 N} w_{i} \mathcal{Z}_{n}^{(i)} " />
-</p>
+$$
+\overline{\mathbf{z}}_{n} = \sum_{i=0}^{2 N} w_{i} \mathcal{Z}_{n}^{(i)}
+$$
 
-From these propagated sigma points, we can calculate a predicted measurement using the weighted mean of the points in the measurement space. In other words, ![](https://latex.codecogs.com/svg.image?\overline{\mathbf{z}}_{n}) represents our "best guess" of what the sensor will see, given our current state estimate. Next, we calculate the innovation covariance, ![](https://latex.codecogs.com/svg.image?\mathbf{P}_{z_{n}}), and the cross-covariance, ![](https://latex.codecogs.com/svg.image?\mathbf{P}_{xz_{n}}), between the states and measurements. These are found using the formulas below, where ![](https://latex.codecogs.com/svg.image?\mathbf{R}_{n}) represents the sensor uncertainty (or measurement noise). These matrices are essential because they determine the Kalman Gain, which dictates how much we should adjust our state estimate based on the difference between the actual and predicted measurements.
+From these propagated sigma points, we can calculate a predicted measurement using the weighted mean of the points in the measurement space. In other words, $\overline{\mathbf{z}}_{n}$ represents our "best guess" of what the sensor will see, given our current state estimate. Next, we calculate the innovation covariance, $\mathbf{P}_{z_{n}}$, and the cross-covariance, $\mathbf{P}_{xz_{n}}$, between the states and measurements. These are found using the formulas below, where $\mathbf{R}_{n}$ represents the sensor uncertainty (or measurement noise). These matrices are essential because they determine the Kalman Gain, which dictates how much we should adjust our state estimate based on the difference between the actual and predicted measurements.
 
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 \mathbf{P}_{z_{n}} &= \sum_{i=0}^{2 N} w_{i}\left(\mathcal{Z}_{n}^{(i)}-\overline{\mathbf{z}}_{n}\right)\left(\mathcal{Z}_{n}^{(i)}-\overline{\mathbf{z}}_{n}\right)^{T}+\mathbf{R}_{n} \\
-\mathbf{P}_{x z_{n}} &= \sum_{i=0}^{2 N} w_{i}\left(\mathcal{X}_{n, n-1}^{(i)}-\widehat{\mathbf{x}}_{n, n-1}\right)\left(\mathcal{Z}_{n}^{(i)}-\overline{\mathbf{z}}_{n}\right)^{T}\end{aligned}" />
-</p>
+\mathbf{P}_{x z_{n}} &= \sum_{i=0}^{2 N} w_{i}\left(\mathcal{X}_{n, n-1}^{(i)}-\widehat{\mathbf{x}}_{n, n-1}\right)\left(\mathcal{Z}_{n}^{(i)}-\overline{\mathbf{z}}_{n}\right)^{T}
+\end{aligned}
+$$
 
 From this the kalman gain can be calculated using the formula below.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\mathbf{K}_{n} = \mathbf{P}_{x z_{n}}\left(\mathbf{P}_{z_{n}}\right)^{-1}" />
-</p>
+$$
+\mathbf{K}_{n} = \mathbf{P}_{x z_{n}}\left(\mathbf{P}_{z_{n}}\right)^{-1}
+$$
 
-The next formulas update the state estimate given the previous estimate and the current measurement, where ![](https://latex.codecogs.com/svg.image?\mathbf{z}_{n}) is the measurement received from the sensor. The covariance is also updated using the previous covariance and the calculated Kalman gain.
+The next formulas update the state estimate given the previous estimate and the current measurement, where $\mathbf{z}_{n}$ is the measurement received from the sensor. The covariance is also updated using the previous covariance and the calculated Kalman gain.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image?\begin{aligned}
+$$
+\begin{aligned}
 \widehat{\mathbf{x}}_{n, n} &= \widehat{\mathbf{x}}_{n, n-1}+\mathbf{K}_{n}\left(\mathbf{z}_{n}-\overline{\mathbf{z}}_{n}\right) \\
 \mathbf{P}_{n, n} &= \mathbf{P}_{n-1, n}-\mathbf{K}_{n} \mathbf{P}_{z_{n}} \mathbf{K}_{n}^{T}
-\end{aligned}" />
-</p>
+\end{aligned}
+$$
 
 With the update step complete, the filter has officially 'fused' the new camera data with our physical model. This continuous loop of prediction and correction allows the system to maintain a lock on the golf ball even if the sensor noise is high or the trajectory is highly non-linear.
 
