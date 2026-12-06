@@ -37,81 +37,76 @@ This past semester at Georgia Tech I had the opportunity to lead the controls te
 
 The first step in any control project is the modeling phase. Since Robust Control theory uses linear techniques, we require a linear time-invariant (LTI) system model of the rocket. In our analysis, we will use the pitch dynamics of the rocket because that is what we want to control. There is a fantastic paper by the Applied Physics Laboratory (APL) called “Overview of Missile Flight Control Systems” that goes into detail in deriving the linear model of a rocket. The linear model is shown below:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
+$$
 \begin{bmatrix}
     \dot{\alpha} \\
     \dot{q}
-    \end{bmatrix}
-     = 
-    \begin{bmatrix}
+\end{bmatrix} =
+\begin{bmatrix}
     -\tilde{Z}_{\alpha} & 1 \\
     M_\alpha & 0
-    \end{bmatrix}
-    \begin{bmatrix}
+\end{bmatrix}
+\begin{bmatrix}
     \alpha \\
     q
-    \end{bmatrix}
-    + 
-    \begin{bmatrix}
+\end{bmatrix} +
+\begin{bmatrix}
     -\tilde{Z}_{\delta} \\
     M_\delta
-    \end{bmatrix}
-    \delta" />
-</p>
+\end{bmatrix} \delta
+$$
 
 
 
 The states in model are angle of attack and pitch rate with the input being gimbal deflection. The coefficients can be derived from the flight conditions and properties about the rocket. Below are the formulas to calculate the aerodynamics coefficients.
 
 The Dimensional Pitch Control Effectiveness coefficient defines the angular pitching acceleration generated per radian of control/thrust deflection.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-  M_{\delta}=\frac{Tl}{J}" />
-</p>
+
+$$
+M_{\delta}=\frac{Tl}{J}
+$$
 
 The Dimensional Pitch Force Derivative with respect to Control Deflection represents the normal force acceleration generated per radian of control/thrust deflection.
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-  \tilde{Z}_{\delta} = \frac{T}{mv}" />
-</p>
+$$
+\tilde{Z}_{\delta} = \frac{T}{mv}
+$$
 
 The dynamic pressure is defined as the aerodynamic pressure acting on the rocket.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    q=\frac{1}{2}\rho v^2" />
-</p>
+
+$$
+q=\frac{1}{2}\rho v^2
+$$
 
 The pitching moment derivative with respect to alpha defines the change in aerodynamic moment generated per radian change in angle of attack.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    \frac{\partial M}{\partial \alpha} = qSd C_{M_{\alpha}}" />
-</p>
+
+$$
+\frac{\partial M}{\partial \alpha} = qSd C_{M_{\alpha}}
+$$
 
 The Dimensional Pitch Moment Derivative with respect to Angle of Attack scales the physical aerodynamic pitching moment by the vehicle's moment of inertia to yield an angular acceleration.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    M_{\alpha} = \frac{1}{J} \frac{\partial M}{\partial \alpha}" />
-</p>
+
+$$
+M_{\alpha} = \frac{1}{J} \frac{\partial M}{\partial \alpha}
+$$
 
 The non-dimensional pitching moment coefficient derivative calculates the aerodynamic stability margin by scaling the normal force coefficient relative to the distance between the center of gravity and the center of pressure.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    C_{M_{\alpha}}=C_{N_{\alpha}} (\frac{x_{cg}-x_{cp}}{d})" />
-</p>
+
+$$
+C_{M_{\alpha}}=C_{N_{\alpha}} \left(\frac{x_{cg}-x_{cp}}{d}\right)
+$$
 
 The normal force derivative with respect to alpha defines the change in physical aerodynamic normal force generated per radian change in angle of attack.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    \frac{\partial F}{\partial \alpha} = qS C_{N_{\alpha}}" />
-</p>
+
+$$
+\frac{\partial F}{\partial \alpha} = qS C_{N_{\alpha}}
+$$
 
 The Dimensional Pitch Force Derivative with respect to Angle of Attack normalizes the aerodynamic normal force by the vehicle's momentum to express the resulting change in flight path rate.
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    \tilde{Z}_{\alpha} = \frac{1}{mv} \frac{\partial F}{\partial \alpha}" />
-</p>
+
+$$
+\tilde{Z}_{\alpha} = \frac{1}{mv} \frac{\partial F}{\partial \alpha}
+$$
 
 
 
@@ -178,48 +173,42 @@ The Dimensional Pitch Force Derivative with respect to Angle of Attack normalize
 
 The state-space representation can be converted into a transfer function for frequency-domain analysis using the following relationship, where $A$ and $B$ are the system matrices defined previously:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    G(s)=C(sI-A)^{-1}B+D" />
-</p>
+$$
+G(s)=C(sI-A)^{-1}B+D
+$$
 
 The output matrix $C$ and direct transmission matrix $D$ are defined as:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    D=0" />
-</p>
+$$
+D=0
+$$
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    C =
-    \begin{bmatrix}
-    0 & 0 & 1
-    \end{bmatrix}" />
-</p>
+$$
+C =
+\begin{bmatrix}
+0 & 0 & 1
+\end{bmatrix}
+$$
 
 The transfer function for our rocket becomes the following:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    G_p(s) = \frac{ M_{\delta} \tilde{Z}_{\alpha} - M_{\alpha} \tilde{Z}_{\delta} + M_{\delta}s } {s^2 + \tilde{Z}_{\alpha}s-M_{\alpha}}" />
-</p>
+$$
+G_p(s) = \frac{ M_{\delta} \tilde{Z}_{\alpha} - M_{\alpha} \tilde{Z}_{\delta} + M_{\delta}s } {s^2 + \tilde{Z}_{\alpha}s-M_{\alpha}}
+$$
 
 This transfer function relates the thrust vector control (TVC) deflection angle to the angular rate of the rocket. While this is a solid baseline model, capturing the full vehicle dynamics requires accounting for the servo actuator and the time delay between the command signal and servo response.
 
 The servo can be modeled as a second-order system characterized by a specific natural frequency and damping ratio. The transfer function of a standard second-order system is shown below:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    G_s(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}" />
-</p>
+$$
+G_s(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}
+$$
 
-A second-order Padé approximation is used to represent the servo's time lag. This transfer function effectively simulates the delay of a signal within a specific bandwidth. Since the servo's time lag is approximately 20 milliseconds, a second-order approximation is sufficient for this model.The transfer function for a second-order Padé approximation of a time delay $\tau$ is expressed as:
+A second-order Padé approximation is used to represent the servo's time lag. This transfer function effectively simulates the delay of a signal within a specific bandwidth. Since the servo's time lag is approximately 20 milliseconds, a second-order approximation is sufficient for this model. The transfer function for a second-order Padé approximation of a time delay $\tau$ is expressed as:
 
-<p align="center">
-  <img src="https://latex.codecogs.com/svg.image? 
-    $$T(s) = \frac{s^2\tau^2 - 6s\tau + 12}{s^2\tau^2 + 6s\tau + 12}$$" />
-</p>
+$$
+T(s) = \frac{s^2\tau^2 - 6s\tau + 12}{s^2\tau^2 + 6s\tau + 12}
+$$
 
 The nominal plant we are attempting to control is simply the combination of the three transfer functions derived above times a integrator (1/s) to convert from pitch rate to pitch. This combined transfer function relates the commanded thrust vector control (TVC) deflection to the actual rocket pitch.  Because the plant contains a pure integrator it is classified as a Type 1 system. For this type of system, a PD controller is an excellent choice. While more advanced robust controllers exist, a PD architecture offers a easy implementation on flight hardware. Below is a full block level diagram of the closed loop system with the controller and plant:
 
